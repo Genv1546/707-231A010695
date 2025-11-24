@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 2: Form Đăng Ký & Validation</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #e8eaf6; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .form-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        /* Responsive CSS */
+        form { display: flex; flex-direction: column; }
+        label { margin-top: 10px; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="email"], input[type="password"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            width: 100%;
+            box-sizing: border-box; /* Quan trọng cho responsive */
+        }
+        
+        .checkbox-group { display: flex; align-items: center; margin-bottom: 20px; }
+        .checkbox-group input { margin-right: 10px; width: auto; }
+        
+        button {
+            padding: 12px;
+            background-color: #3f51b5;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+        button:hover { background-color: #303f9f; }
+        
+        .error { color: red; font-size: 0.9em; margin-top: -10px; margin-bottom: 10px; }
+        .success { color: green; font-weight: bold; margin-top: 15px; text-align: center; padding: 10px; background-color: #dcedc8; border-radius: 4px; }
+
+        @media (max-width: 450px) {
+            .form-container {
+                margin: 10px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Đăng Ký Người Dùng</h2>
+        <form id="registration-form">
+            
+            <label for="name">Tên:</label>
+            <input type="text" id="name" name="name" required>
+            <div id="name-error" class="error"></div>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+            <div id="email-error" class="error"></div>
+
+            <label for="password">Mật khẩu:</label>
+            <input type="password" id="password" name="password" required>
+            <div id="password-error" class="error"></div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="terms" name="terms" required>
+                <label for="terms">Đồng ý điều khoản</label>
+            </div>
+            <div id="terms-error" class="error"></div>
+
+            <button type="submit">Đăng Ký</button>
+        </form>
+        <div id="success-message" class="success" style="display: none;"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('registration-form');
+        const successMessage = document.getElementById('success-message');
+
+        function validateEmail(email) {
+            // Regex cơ bản kiểm tra định dạng email
+            const re = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+            return re.test(String(email).toLowerCase());
+        }
+
+        function validatePassword(password) {
+            // Ít nhất 8 ký tự, có chữ hoa, chữ thường và số
+            const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+            return re.test(password);
+        }
+
+        /**
+         * Xử lý validation và submit form
+         * @param {Event} event - Sự kiện submit
+         */
+        form.addEventListener('submit', function(event) {
+            event.preventDefault(); // Ngăn chặn hành vi submit mặc định
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const terms = document.getElementById('terms').checked;
+            
+            let isValid = true;
+
+            // Xóa thông báo lỗi cũ
+            document.querySelectorAll('.error').forEach(el => el.textContent = '');
+            successMessage.style.display = 'none';
+
+            // 1. Validation Tên
+            if (name === '') {
+                document.getElementById('name-error').textContent = 'Tên không được để trống.';
+                isValid = false;
+            }
+
+            // 2. Validation Email
+            if (!validateEmail(email)) {
+                document.getElementById('email-error').textContent = 'Email không hợp lệ.';
+                isValid = false;
+            }
+
+            // 3. Validation Mật khẩu
+            if (!validatePassword(password)) {
+                document.getElementById('password-error').textContent = 'Mật khẩu phải có ít nhất 8 ký tự, bao gồm chữ hoa, chữ thường và số.';
+                isValid = false;
+            }
+
+            // 4. Validation Điều khoản
+            if (!terms) {
+                document.getElementById('terms-error').textContent = 'Bạn phải đồng ý với điều khoản.';
+                isValid = false;
+            }
+
+            if (isValid) {
+                // Dữ liệu hợp lệ, tiến hành lưu trữ và thông báo
+                
+                // Chuẩn bị dữ liệu để lưu
+                const userData = {
+                    name: name,
+                    email: email,
+                    // LƯU Ý BẢO MẬT: Mật khẩu thô KHÔNG BAO GIỜ được lưu vào LocalStorage trong môi trường thực tế.
+                    // Ở đây, ta chỉ lưu email và tên để minh họa LocalStorage.
+                    // password: password (KHÔNG NÊN LÀM THẾ NÀY)
+                };
+
+                // Lưu email và tên vào LocalStorage
+                // Key được đặt là 'user_' + email để dễ dàng tìm kiếm sau này
+                localStorage.setItem('user_' + email, JSON.stringify(userData));
+
+                // Hiển thị thông báo thành công
+                successMessage.textContent = 'Đăng ký thành công! Dữ liệu đã được lưu cục bộ.';
+                successMessage.style.display = 'block';
+                
+                // Tùy chọn: Reset form
+                form.reset();
+            }
+        });
+    </script>
+</body>
+</html>

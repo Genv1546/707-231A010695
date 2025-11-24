@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 3: Đồng Hồ Đếm Ngược</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f0f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .timer-container {
+            background-color: #3f51b5;
+            color: white;
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        #countdown-display {
+            font-size: 5em;
+            font-weight: bold;
+            margin: 0;
+            transition: color 0.5s;
+        }
+        
+        /* Animation khi thời gian dưới 1 phút (60 giây) */
+        .warning-mode {
+            color: #ffeb3b; /* Vàng */
+        }
+        .warning-mode #countdown-display {
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); opacity: 1; }
+            to { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        /* Modal Alert Styling (Tùy chọn thay thế cho alert()) */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5); display: none; justify-content: center; align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white; padding: 30px; border-radius: 8px; text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="timer-container" id="timer-box">
+        <h2>Đồng Hồ Đếm Ngược</h2>
+        <p id="countdown-display">10:00</p>
+    </div>
+
+    <div id="end-modal" class="modal">
+        <div class="modal-content">
+            <h3>Hết Giờ!</h3>
+            <p>Thời gian đếm ngược đã kết thúc.</p>
+            <button onclick="document.getElementById('end-modal').style.display = 'none';">Đóng</button>
+        </div>
+    </div>
+
+    <script>
+        // 10 phút = 600 giây
+        const TOTAL_SECONDS = 10 * 60; 
+        let timeLeft = TOTAL_SECONDS;
+        let timerInterval;
+
+        const countdownDisplay = document.getElementById('countdown-display');
+        const timerBox = document.getElementById('timer-box');
+        const endModal = document.getElementById('end-modal');
+
+        /**
+         * Định dạng số giây thành chuỗi MM:SS
+         * @param {number} totalSeconds - Tổng số giây còn lại
+         * @returns {string} Chuỗi MM:SS
+         */
+        function formatTime(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            
+            // Thêm số 0 ở đầu nếu số < 10
+            const displayMinutes = String(minutes).padStart(2, '0');
+            const displaySeconds = String(seconds).padStart(2, '0');
+
+            return `${displayMinutes}:${displaySeconds}`;
+        }
+
+        /**
+         * Hàm cập nhật đồng hồ
+         */
+        function updateTimer() {
+            if (timeLeft <= 0) {
+                // Dừng interval để tránh memory leak
+                clearInterval(timerInterval); 
+                
+                countdownDisplay.textContent = "00:00";
+                
+                // Hiển thị modal alert
+                endModal.style.display = 'flex';
+                timerBox.classList.remove('warning-mode'); // Xóa animation nếu có
+                return;
+            }
+
+            // Cập nhật hiển thị
+            countdownDisplay.textContent = formatTime(timeLeft);
+            
+            // Xử lý animation khi còn dưới 1 phút (60 giây)
+            if (timeLeft <= 60) {
+                timerBox.classList.add('warning-mode');
+            } else {
+                timerBox.classList.remove('warning-mode');
+            }
+
+            timeLeft -= 1; // Giảm 1 giây
+        }
+
+        // Bắt đầu đếm ngược
+        // Gọi updateTimer 1 lần ngay lập tức để hiển thị thời gian ban đầu
+        updateTimer(); 
+        
+        // Thiết lập interval để gọi updateTimer mỗi giây (1000ms)
+        timerInterval = setInterval(updateTimer, 1000);
+    </script>
+</body>
+</html>
